@@ -16,7 +16,7 @@ Endereço: https://lucasmarchesoni.github.io
 | Camada | Tecnologia |
 |---|---|
 | Página | HTML, CSS e JavaScript puros, sem framework nem build |
-| Pixel art e minijogo | Canvas API, tudo desenhado em código |
+| Pixel art | Canvas API, tudo desenhado em código |
 | ETL | Python, com `requests` (API do GitHub), `feedparser` (RSS do Medium) e `Pillow` (imagens) |
 | Dados | JSON versionado no repositório, sem banco de dados |
 | Testes | `pytest` para o ETL e Playwright para a página |

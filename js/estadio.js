@@ -1,15 +1,13 @@
 import {K,W,Y,C,P} from './arte.js';
 
-const $=i=>document.getElementById(i);
-
-/* Minijogo de pênalti */
-const cv=$('jogo'),g=cv.getContext('2d'),H=200,fundo=document.createElement('canvas');
+/* Estádio da abertura */
+const cv=document.getElementById('estadio'),g=cv.getContext('2d'),H=200,fundo=document.createElement('canvas');
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pal={h:'#3a1a2a',s:'#e8a877',y:Y,o:'#d99a1c',w:W,k:K,c:C,r:'#c2452f',g:'#4a9aa8',v:'#33707c'};
 const sprite=l=>{const c=document.createElement('canvas');c.width=l[0].length;c.height=l.length;const x=c.getContext('2d');l.forEach((r,j)=>[...r].forEach((p,i)=>{if(pal[p]){x.fillStyle=pal[p];x.fillRect(i,j,1,1)}}));return c};
 const goleiro=sprite(['......hhhh......','.....hhhhhh.....','.....hssssh.....','.....sksks......','.....ssssss.....','ww....ssss....ww','wwyyyyyyyyyyyyww','wwyyyyyyyyyyyoww','....yyykkyyo....','....yyykkyyo....','....yyyyyyyo....','....yyyyyyoo....','....kkkkkkkk....','....kkkkkkkk....','....kkk..kkk....','....sss..sss....','....yyy..yyy....','....yyy..yyo....','...kkk....kkk...']);
 const batedor=sprite(['.....hhhhhh.....','....hhhhhhhh....','....hhhhhhhh....','....hhhhhhhh....','.....hhhhhh.....','......ssss......','...cccccccccr...','..ccccccccccrr..','..cccwwwwwwcrr..','..cccccccwccrr..','..ssccccwcccss..','..sscccwccccss..','..ssccccccrrss..','....wwwwwwww....','....wwwwwwww....','....wwww.www....','....sss..sss....','....sss..sss....','....ccc..ccc....','....ccc..ccc....','...kkkk..kkkk...']);
-let L0=0,gx=0,bx=0,by=150,br=5,kx=0,kr=0,ky=0,px=-30,ocupado=false,gols=0,tent=0,bob=0;
+let L0=0,gx=0,bob=0; // largura da cena, centro do gol e balanço do goleiro
 const R=(c,k,x,y,w,h)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function cenario(){
  fundo.width=L0;fundo.height=H;const f=fundo.getContext('2d');let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
@@ -38,24 +36,13 @@ function cenario(){
 }
 function desenha(){
  g.imageSmoothingEnabled=false;g.drawImage(fundo,0,0);
- R(g,'rgba(42,18,48,.35)',kx-9,126,18,2);
- g.save();g.translate(Math.round(kx),Math.round(117-ky-(kr?0:bob)));if(kr)g.rotate(kr*Math.PI/2);g.drawImage(goleiro,-8,-10);g.restore();
- const bb=()=>{const r=Math.max(2,Math.round(br));for(let y=-r;y<=r;y++){const w=Math.round(Math.sqrt((r+.3)**2-y*y));R(g,K,bx-w-1,by+y,w*2+3,1)}for(let y=1-r;y<r;y++){const w=Math.round(Math.sqrt((r-.4)**2-y*y));R(g,W,bx-w,by+y,w*2+1,1)}R(g,K,bx-1,by-1,2,2)};
- bb();R(g,'rgba(42,18,48,.35)',gx+px-9,168,18,3);g.drawImage(batedor,Math.round(gx+px-8),148);
+ R(g,'rgba(42,18,48,.35)',gx-9,126,18,2);g.drawImage(goleiro,gx-8,107-bob);
+ const bx=gx,by=151,r=4;
+ for(let y=-r;y<=r;y++){const w=Math.round(Math.sqrt((r+.3)**2-y*y));R(g,K,bx-w-1,by+y,w*2+3,1)}
+ for(let y=1-r;y<r;y++){const w=Math.round(Math.sqrt((r-.4)**2-y*y));R(g,W,bx-w,by+y,w*2+1,1)}
+ R(g,K,bx-1,by-1,2,2);
+ R(g,'rgba(42,18,48,.35)',gx-37,168,18,3);g.drawImage(batedor,gx-36,148);
 }
-function volta(){bx=gx;by=151;br=4;kx=gx;kr=0;ky=0;px=-28;desenha()}
-function tamanho(){const r=cv.getBoundingClientRect();if(!r.width)return;L0=cv.width=Math.ceil(r.width*H/r.height);cv.height=H;gx=Math.round(L0*(innerWidth>820?.74:.5));cenario();volta()}
-function chuta(tx,ty){
- if(ocupado)return;ocupado=true;const lado=[-1,0,1][Math.random()*3|0],kf=gx+lado*33,t0=performance.now(),b0=bx,y0=by;
- const fora=Math.abs(tx-gx)>53||ty<83,fim=()=>{
-  const pega=!fora&&(lado?Math.abs(tx-kf)<19&&ty>98:Math.abs(tx-gx)<10);
-  tent++;if(!fora&&!pega)gols++;$('placar').textContent=(fora?'Pra fora! ':pega?'Defendeu! ':'Gol! ')+gols+' de '+tent;
-  setTimeout(()=>{volta();ocupado=false},calmo?700:1100)};
- const q=agora=>{const t=calmo?1:Math.min(1,(agora-t0)/620),c=Math.min(1,t/.25),b=Math.max(0,(t-.25)/.75);
-  px=-28+c*17;bx=b0+(tx-b0)*b;by=y0+(ty-y0)*b-Math.sin(b*Math.PI)*8;br=4-b*1.6;
-  if(b>.25){const d=Math.min(1,(b-.25)/.6);kx=gx+(kf-gx)*d;kr=lado;ky=lado?Math.sin(d*Math.PI)*8+2:d*3}
-  desenha();t<1?requestAnimationFrame(q):fim()};requestAnimationFrame(q)}
-cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*L0/r.width,y=(e.clientY-r.top)*H/r.height;chuta(Math.max(gx-68,Math.min(gx+68,x)),Math.max(74,Math.min(121,y)))});
-[['esq',-40],['meio',0],['dir',40]].forEach(([i,d])=>$(i).addEventListener('click',()=>chuta(gx+d+Math.random()*10-5,92+Math.random()*26)));
-const ro=new ResizeObserver(()=>{if(!ocupado)tamanho()});ro.observe(cv);tamanho();
-if(!calmo)setInterval(()=>{if(!ocupado&&!document.hidden&&scrollY<innerHeight){bob^=1;desenha()}},450);
+function tamanho(){const r=cv.getBoundingClientRect();if(!r.width)return;L0=cv.width=Math.ceil(r.width*H/r.height);cv.height=H;gx=Math.round(L0*(innerWidth>820?.74:.5));cenario();desenha()}
+const ro=new ResizeObserver(tamanho);ro.observe(cv);tamanho();
+if(!calmo)setInterval(()=>{if(!document.hidden&&scrollY<innerHeight){bob^=1;desenha()}},450);
