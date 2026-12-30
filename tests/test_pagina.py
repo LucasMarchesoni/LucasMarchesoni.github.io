@@ -196,10 +196,10 @@ def test_conteudo_externo_e_texto(abrir):
     assert pagina.locator(".cart a[href], #lista a[href], .capa").count() == 0
 
 
-def test_estadio_e_so_cenario(abrir):
+def test_cena_da_abertura(abrir):
     pagina = abrir()
-    expect(pagina.locator("#estadio")).to_be_visible()
-    cores = pagina.evaluate("""() => new Set(new Uint32Array(estadio.getContext('2d')
-        .getImageData(0, 0, estadio.width, estadio.height).data.buffer)).size""")
+    expect(pagina.locator("#cena")).to_be_visible()
+    cores = pagina.evaluate("""() => new Set(new Uint32Array(cena.getContext('2d')
+        .getImageData(0, 0, cena.width, cena.height).data.buffer)).size""")
     assert cores > 10
     expect(pagina.locator("#inicio button")).to_have_count(0)
