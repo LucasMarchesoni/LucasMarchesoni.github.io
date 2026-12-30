@@ -20,7 +20,7 @@
     "dashboard": null,
     "imagem": null,
     "codigo": "https://github.com/LucasMarchesoni/historico-meios-de-pagamento-brasil",
-    "atualizado": "2024-12-23T01:13:38Z",
+    "atualizado": "2026-12-30T01:14:29Z",
     "destaque": true
   },
   {
@@ -70,6 +70,18 @@
     "codigo": "https://github.com/LucasMarchesoni/Alugueis_DVDs_Loja",
     "atualizado": "2024-04-24T16:16:26Z",
     "destaque": true
+  },
+  {
+    "repo": "NFL-Draft-Combine",
+    "nome": "NFL Draft Combine",
+    "texto": "A análise foi realizada utilizando a base com os resultados do NFL Combine de 2000 a 2022, disponibilizada no www.kaggle.com.",
+    "tec": "Python",
+    "arte": "barras",
+    "dashboard": null,
+    "imagem": null,
+    "codigo": "https://github.com/LucasMarchesoni/NFL-Draft-Combine",
+    "atualizado": "2026-12-30T01:14:31Z",
+    "destaque": false
   },
   {
     "repo": "marketing_dashboard",
@@ -165,18 +177,6 @@
     "imagem": null,
     "codigo": "https://github.com/LucasMarchesoni/European_Bike_Stores_Sales",
     "atualizado": "2023-05-23T00:39:21Z",
-    "destaque": false
-  },
-  {
-    "repo": "NFL-Draft-Combine",
-    "nome": "NFL Draft Combine",
-    "texto": "A análise foi realizada utilizando a base retirada do spotify disponibilizada no www.kaggle.com.",
-    "tec": "Python",
-    "arte": "barras",
-    "dashboard": null,
-    "imagem": null,
-    "codigo": "https://github.com/LucasMarchesoni/NFL-Draft-Combine",
-    "atualizado": "2023-05-12T19:38:04Z",
     "destaque": false
   },
   {
