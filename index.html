@@ -4,7 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lucas Marchesoni</title>
-<meta name="claude:search" content="Site pessoal e portfólio de um analista de BI, em português, com visual de jogo de futebol 16-bit. Reúne projetos de dados em forma de cartuchos, artigos do Medium, carreira contada por temporadas e contatos. A abertura é um minijogo de pênaltis em pixel art. Também: portfolio retrô, site de analista de dados, currículo online.">
+<meta name="description" content="Portfólio de Lucas Marchesoni, analista de BI: pipelines, análises e dashboards com SQL, dbt, BigQuery, Power BI e Python, de pagamentos a futebol.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Lucas Marchesoni, analista de BI">
+<meta property="og:description" content="Pipelines, análises e dashboards com dados públicos, de pagamentos a futebol.">
+<meta property="og:url" content="https://lucasmarchesoni.github.io/">
+<meta property="og:image" content="https://lucasmarchesoni.github.io/assets/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Estádio em pixel art ao pôr do sol, com um pênalti prestes a ser cobrado">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2a1230">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="data/projetos.json" as="fetch" crossorigin>
+<link rel="preload" href="data/posts.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/estilo.css">
 <script type="module" src="js/site.js"></script>
@@ -34,11 +51,13 @@
 <section class="band proj" id="projetos"><h2>Projetos</h2>
 <p>Pipelines, análises e dashboards com dados públicos, de pagamentos a futebol.</p>
 <div class="carts" id="carts"></div>
-<h3>Mais análises</h3><div class="mais" id="outros"></div>
+<h3 id="mais">Mais análises</h3><div class="mais" id="outros"></div>
 <a class="btn" href="https://github.com/LucasMarchesoni" target="_blank" rel="noopener">Abrir o GitHub</a></section>
 
 <section class="band posts paper" id="posts"><h2>Posts no Medium</h2><div class="list" id="lista"></div>
-<a class="btn" href="https://medium.com/@lucasmarchesoni620" target="_blank" rel="noopener">Seguir no Medium</a></section>
+<a class="btn" href="https://medium.com/@lucasmarchesoni620" target="_blank" rel="noopener">Seguir no Medium</a>
+<div id="linkedin" hidden><h2>Posts no LinkedIn</h2><div class="list" id="listalk"></div>
+<a class="btn" href="https://www.linkedin.com/in/lucasmarchesoni" target="_blank" rel="noopener">Seguir no LinkedIn</a></div></section>
 
 <section class="band car" id="carreira"><h2>Carreira por temporada</h2><div class="cols">
 <ol>
@@ -63,7 +82,9 @@
 <button id="mail"><b>Copiar e-mail</b><span id="mailtxt" aria-live="polite">lucasmarchesoni620@gmail.com</span></button>
 </div></section>
 </main>
-<footer>Lucas Marchesoni, 2026. Pixel art desenhada em código.</footer>
+<dialog class="janela box" id="janela" aria-labelledby="jnome"><button class="btn alt" id="jfechar">Fechar</button>
+<h2 id="jnome"></h2><img id="jimg" alt=""><p id="jtexto"></p><div class="acts" id="jacts"></div></dialog>
+<footer>Lucas Marchesoni, 2026. Pixel art desenhada em código. <span id="dados"></span></footer>
 
 </body>
 </html>
