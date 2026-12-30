@@ -1,6 +1,6 @@
 /* ===== Base ===== */
-/* Pôr do sol de estádio 16-bit: gramado domina, vinho apoia, amarelo acentua */
-:root{--ink:#2a1230;--wine:#4a1d47;--grass:#1c6b45;--grass2:#237a50;--coral:#f0694e;--sun:#ffd23f;--paper:#fff4dc}
+/* Pôr do sol 16-bit: verde de planilha domina, vinho apoia, amarelo acentua */
+:root{--ink:#2a1230;--wine:#4a1d47;--grass:#1c6b45;--grade:#26794f;--coral:#f0694e;--sun:#ffd23f;--paper:#fff4dc}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;color-scheme:light;background:var(--grass);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -39,7 +39,7 @@ canvas{display:block;image-rendering:pixelated}
 @media(max-width:820px){.nums dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ===== Projetos ===== */
-.proj{background:repeating-linear-gradient(90deg,var(--grass) 0 120px,var(--grass2) 120px 240px)}
+.proj{background:linear-gradient(var(--grade) 3px,transparent 3px) 0 0/48px 48px,linear-gradient(90deg,var(--grade) 3px,transparent 3px) 0 0/48px 48px,var(--grass)}
 .proj>h2,.proj>p{color:#fff}.proj>p{margin-top:10px;max-width:60ch}
 .carts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:38px}
 @media(max-width:1080px){.carts{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.carts{grid-template-columns:minmax(0,1fr)}}

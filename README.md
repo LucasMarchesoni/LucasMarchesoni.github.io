@@ -1,6 +1,6 @@
 # Site de Lucas Marchesoni
 
-Portfólio de dados em estilo jogo de futebol 16-bit. Os projetos vêm do GitHub e os posts vêm do Medium: publicar um repositório ou um artigo basta para ele aparecer no site em até 24 horas.
+Portfólio de dados em pixel art 16-bit. Os projetos vêm do GitHub e os posts vêm do Medium: publicar um repositório ou um artigo basta para ele aparecer no site em até 24 horas.
 
 ```
 API do GitHub ─┐
