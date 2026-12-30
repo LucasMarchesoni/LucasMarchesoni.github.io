@@ -9,9 +9,21 @@ Feed do Medium ┘         ▲
               data/curadoria.json (editado à mão)
 ```
 
-- **Página:** HTML, CSS e JavaScript puros, sem framework nem build.
-- **ETL:** Python, executado todo dia pelo GitHub Actions.
-- **Dados:** JSON versionado. Se uma fonte falhar, o site continua com os dados anteriores.
+Endereço: https://lucasmarchesoni.github.io
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Página | HTML, CSS e JavaScript puros, sem framework nem build |
+| Pixel art e minijogo | Canvas API, tudo desenhado em código |
+| ETL | Python, com `requests` (API do GitHub), `feedparser` (RSS do Medium) e `Pillow` (imagens) |
+| Dados | JSON versionado no repositório, sem banco de dados |
+| Testes | `pytest` para o ETL e Playwright para a página |
+| Automação | GitHub Actions: testa, sincroniza e publica |
+| Hospedagem | GitHub Pages |
+
+O site é atualizado todo dia e a cada mudança na `main`. Se um teste falhar, nada é publicado. Se uma fonte falhar, o site continua com os dados anteriores.
 
 ## Como mudar o conteúdo
 
