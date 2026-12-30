@@ -3,8 +3,14 @@
     "id": "e7fdaed59904",
     "titulo": "Análise Avançada para Goleiros: Entendendo sua Influência no Jogo",
     "url": "https://medium.com/@lucasmarchesoni620/an%C3%A1lise-avan%C3%A7ada-para-goleiros-entendendo-sua-influ%C3%AAncia-no-jogo-e7fdaed59904",
-    "data": "2023-12",
-    "tags": [],
+    "data": "2023-12-05",
+    "tags": [
+      "análise-de-dados",
+      "futebol",
+      "matplotlib",
+      "pandas",
+      "python"
+    ],
     "texto": "O que as métricas avançadas dizem sobre goleiros do futebol brasileiro: defesas, passes e jogo fora da área.",
     "arte": "luva"
   },
@@ -12,8 +18,14 @@
     "id": "a8a78a6ecc52",
     "titulo": "Entendendo o Futebol através do xG",
     "url": "https://medium.com/@lucasmarchesoni620/entendendo-o-futebol-atrav%C3%A9s-do-xg-compreendendo-os-gols-esperados-e-sua-influ%C3%AAncia-estrat%C3%A9gica-a8a78a6ecc52",
-    "data": "2023-11",
-    "tags": [],
+    "data": "2023-11-28",
+    "tags": [
+      "análise-de-dados",
+      "análise-exploratória",
+      "esporte",
+      "futebol",
+      "python"
+    ],
     "texto": "O que são gols esperados, como se calculam e quem se destacou no Brasileirão de 2023.",
     "arte": "xg"
   },
@@ -21,8 +33,14 @@
     "id": "9a4f129c993",
     "titulo": "Como analisar dados utilizando python",
     "url": "https://medium.com/@lucasmarchesoni620/como-analisar-dados-utilizando-python-9a4f129c993",
-    "data": "2023-05",
-    "tags": [],
+    "data": "2023-05-25",
+    "tags": [
+      "matplotlib",
+      "numpy",
+      "pandas",
+      "python",
+      "seaborn"
+    ],
     "texto": "Primeiros passos de análise exploratória com pandas, numpy, matplotlib e seaborn.",
     "arte": "barras"
   },
@@ -30,8 +48,14 @@
     "id": "1f7954d802a6",
     "titulo": "NFL Draft Combine Analysis (2000–2022) with Python",
     "url": "https://medium.com/@lucasmarchesoni620/nfl-draft-combine-analysis-2000-2022-with-python-1f7954d802a6",
-    "data": "2023-05",
-    "tags": [],
+    "data": "2023-05-03",
+    "tags": [
+      "data-visualization",
+      "exploratory-data-analysis",
+      "matplotlib",
+      "nfl",
+      "python"
+    ],
     "texto": "Duas décadas de testes físicos do Combine, por posição e por ano. Em inglês.",
     "arte": "nfl"
   }

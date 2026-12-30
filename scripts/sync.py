@@ -1,11 +1,14 @@
-"""Sincroniza os projetos do GitHub com os arquivos JSON que o site lê.
+"""Sincroniza os projetos do GitHub e os posts do Medium com os JSON que o site lê.
 
-Uso:  python scripts/sync.py
+Uso:  python scripts/sync.py               as duas fontes
+      python scripts/sync.py --so-github
+      python scripts/sync.py --so-medium   útil quando o Medium recusa o GitHub Actions
 
-O que é escrito à mão em data/curadoria.json sempre vence o que vem do GitHub.
-Se o GitHub falhar, os dados atuais ficam como estão e o script termina bem.
+O que é escrito à mão em data/curadoria.json sempre vence o que vem de fora.
+Se uma fonte falhar, os dados dela ficam como estão e o script termina bem.
 """
 
+import argparse
 import base64
 import io
 import json
@@ -14,9 +17,11 @@ import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit
 
+import feedparser
 import requests
 from PIL import Image
 from requests.adapters import HTTPAdapter
@@ -26,6 +31,9 @@ USUARIO = "LucasMarchesoni"
 REPOS_DO_SITE = {"lucasmarchesoni.github.io", "site-lucas-marchesoni"}
 API = "https://api.github.com"
 RAW = "https://raw.githubusercontent.com"
+FEED = "https://medium.com/feed/@lucasmarchesoni620"
+HORARIO_DE_BRASILIA = timezone(timedelta(hours=-3))
+CAPA_POR_TAG = {"futebol": "xg", "nfl": "nfl"}  # a primeira que combinar vence
 
 ESPERA = 30  # segundos por requisição
 LIMITE_TEXTO = 160
@@ -299,11 +307,108 @@ def sincronizar_github(github, curadoria, raiz):
     log.info("GitHub: %d projetos", len(projetos))
 
 
+# ---------- Medium ----------
+
+class TextoDoArtigo(HTMLParser):
+    """Junta o texto dos parágrafos, sem títulos, legendas nem o link "Continue reading"."""
+
+    def __init__(self):
+        super().__init__()
+        self.partes, self.dentro = [], False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "p":
+            self.dentro = "medium-feed-link" not in (dict(attrs).get("class") or "")
+        elif tag == "br" and self.dentro:
+            self.partes.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag == "p":
+            self.dentro = False
+            self.partes.append(" ")
+
+    def handle_data(self, data):
+        if self.dentro:
+            self.partes.append(data)
+
+
+def comeco_do_artigo(html):
+    leitor = TextoDoArtigo()
+    leitor.feed(html)
+    leitor.close()
+    return encurtar(" ".join("".join(leitor.partes).split()))
+
+
+def id_do_post(url):
+    """O ID é o trecho hexadecimal no fim do endereço."""
+    achado = re.search(r"(?:^|[-/])([0-9a-f]{8,16})/?$", urlsplit(url).path)
+    return achado.group(1) if achado else None
+
+
+def sem_source(url):
+    partes = urlsplit(url)
+    resto = [(c, v) for c, v in parse_qsl(partes.query, keep_blank_values=True) if c != "source"]
+    return partes._replace(query=urlencode(resto), fragment="").geturl()
+
+
+def capa_das_tags(tags):
+    minusculas = {tag.lower() for tag in tags}
+    return next((capa for tag, capa in CAPA_POR_TAG.items() if tag in minusculas), CAPA_PADRAO)
+
+
+def ler_feed(sessao):
+    try:
+        resposta = sessao.get(FEED, timeout=ESPERA,
+                              headers={"User-Agent": "portfolio-sync/1.0 (feed reader)"})
+    except requests.RequestException as erro:
+        raise FalhaNaFonte(f"Medium não respondeu: {erro}") from erro
+    if resposta.status_code != 200:
+        raise FalhaNaFonte(f"Medium respondeu {resposta.status_code}")
+    itens = feedparser.parse(resposta.content).entries
+    if not itens:
+        raise FalhaNaFonte("Medium devolveu um feed sem artigos")
+    return itens
+
+
+def montar_post(item):
+    """Devolve o post, ou None se faltar o essencial."""
+    url = sem_source(item.get("link", ""))
+    chave = id_do_post(url)
+    publicado = item.get("published_parsed")
+    titulo = " ".join(item.get("title", "").split())
+    if not (url.startswith("https://") and chave and publicado and titulo):
+        log.warning("Medium: artigo ignorado, sem link, data ou título válido (%s)", titulo or url)
+        return None
+    data = datetime(*publicado[:6], tzinfo=timezone.utc).astimezone(HORARIO_DE_BRASILIA)
+    # Em ordem alfabética, para que uma troca de ordem no feed não vire mudança nos dados.
+    tags = sorted(tag["term"] for tag in item.get("tags", []) if tag.get("term"))
+    corpo = item["content"][0]["value"] if item.get("content") else item.get("summary", "")
+    return {"id": chave, "titulo": titulo, "url": url, "data": data.date().isoformat(),
+            "tags": tags, "texto": comeco_do_artigo(corpo), "arte": capa_das_tags(tags)}
+
+
+def sincronizar_medium(sessao, curadoria, raiz):
+    """Junta o feed ao posts.json. O feed só traz os recentes, então nada é apagado."""
+    arquivo = raiz / "data/posts.json"
+    posts = {p["id"]: p for p in ler_json(arquivo, [])}
+    novos = [post for item in ler_feed(sessao) if (post := montar_post(item))]
+    if not novos:
+        raise FalhaNaFonte("Medium não devolveu nenhum artigo válido")
+    posts.update({p["id"]: p for p in novos})
+    for chave, escolhas in curadoria.get("posts", {}).items():
+        if chave in posts:
+            campos = {c: v for c, v in escolhas.items() if c in ("titulo", "texto", "arte") and v}
+            posts[chave] = {**posts[chave], **campos}
+    gravar_json(arquivo, sorted(posts.values(), key=lambda p: p["data"], reverse=True))
+    log.info("Medium: %d no feed, %d no site", len(novos), len(posts))
+
+
 # ---------- resultado ----------
 
 def fotografia(raiz):
     """Conteúdo de tudo que a sincronização gera, menos o meta.json."""
-    arquivos = [raiz / "data/projetos.json", *(raiz / "assets/dashboards").glob("*")]
+    arquivos = [raiz / "data/projetos.json", raiz / "data/posts.json",
+                *(raiz / "assets/dashboards").glob("*")]
     return {a: a.read_bytes() for a in arquivos if a.exists()}
 
 
@@ -328,25 +433,40 @@ def atualizar_meta(raiz, estados, mudou, agora):
     })
 
 
-def executar(raiz, github, agora=None):
+def executar(raiz, fontes, agora=None):
+    """`fontes` liga o nome de cada fonte à função que a sincroniza."""
     # Um erro de digitação na curadoria deve parar o script, e não passar em silêncio.
     curadoria = ler_json(raiz / "data/curadoria.json", {})
     antes = fotografia(raiz)
     estados = {}
-    try:
-        sincronizar_github(github, curadoria, raiz)
-        estados["github"] = "ok"
-    except FalhaNaFonte as erro:
-        log.warning("%s. Os projetos atuais foram mantidos.", erro)
-        estados["github"] = "falhou"
+    for nome, sincronizar in fontes.items():
+        try:
+            sincronizar(curadoria, raiz)
+            estados[nome] = "ok"
+        except FalhaNaFonte as erro:
+            log.warning("%s. Os dados atuais foram mantidos.", erro)
+            estados[nome] = "falhou"
     atualizar_meta(raiz, estados, fotografia(raiz) != antes, agora or datetime.now(timezone.utc))
     return estados
 
 
+def fontes_padrao(sessao, token=None):
+    github = GitHub(sessao, token)
+    return {
+        "github": lambda curadoria, raiz: sincronizar_github(github, curadoria, raiz),
+        "medium": lambda curadoria, raiz: sincronizar_medium(sessao, curadoria, raiz),
+    }
+
+
 def main():
+    opcoes = argparse.ArgumentParser(description="Atualiza os dados do site.")
+    grupo = opcoes.add_mutually_exclusive_group()
+    grupo.add_argument("--so-github", dest="so", action="store_const", const="github")
+    grupo.add_argument("--so-medium", dest="so", action="store_const", const="medium")
+    so = opcoes.parse_args().so
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    raiz = Path(__file__).resolve().parent.parent
-    executar(raiz, GitHub(criar_sessao(), os.environ.get("GITHUB_TOKEN")))
+    fontes = fontes_padrao(criar_sessao(), os.environ.get("GITHUB_TOKEN"))
+    executar(Path(__file__).resolve().parent.parent, {so: fontes[so]} if so else fontes)
     return 0
 
 

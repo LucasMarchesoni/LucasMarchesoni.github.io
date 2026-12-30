@@ -90,7 +90,8 @@ def sessao():
 
 
 def rodar(raiz, sessao, agora=HOJE, token=None):
-    return sync.executar(raiz, sync.GitHub(sessao, token), agora)
+    fontes = sync.fontes_padrao(sessao, token)
+    return sync.executar(raiz, {"github": fontes["github"]}, agora)
 
 
 def projetos(raiz):
