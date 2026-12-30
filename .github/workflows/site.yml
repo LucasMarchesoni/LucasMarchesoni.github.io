@@ -1,0 +1,75 @@
+name: Site
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todo dia às 6h17 de Brasília
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: playwright install chromium
+      - name: Testar
+        run: python -m pytest -q
+      - name: Sincronizar GitHub e Medium
+        if: github.event_name != 'push'
+        run: python scripts/sync.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Salvar os dados, se mudaram
+        if: github.event_name != 'push'
+        run: |
+          mkdir -p assets/dashboards
+          git add data assets/dashboards
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Atualiza os dados do site"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Separar só os arquivos do site
+        run: |
+          mkdir _site
+          cp -r index.html css js data assets _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  # No mesmo workflow: um commit feito com o GITHUB_TOKEN não dispara outro.
+  publicar:
+    needs: atualizar
+    if: ${{ !github.event.repository.private }} # o Pages gratuito exige repositório público
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

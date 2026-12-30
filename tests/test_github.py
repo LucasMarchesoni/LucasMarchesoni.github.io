@@ -80,7 +80,7 @@ class SessaoFalsa:
 @pytest.fixture
 def raiz(tmp_path):
     (tmp_path / "data").mkdir()
-    shutil.copy(RAIZ / "data/curadoria.json", tmp_path / "data")
+    shutil.copy(AMOSTRAS / "curadoria.json", tmp_path / "data")
     return tmp_path
 
 

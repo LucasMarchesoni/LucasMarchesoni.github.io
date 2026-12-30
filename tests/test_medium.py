@@ -12,7 +12,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "scripts"))
 import sync  # noqa: E402
 
-AMOSTRA = RAIZ / "tests/amostras/posts_iniciais.json"
+AMOSTRAS = RAIZ / "tests/amostras"
 HOJE = datetime(2027, 1, 10, 9, 0, tzinfo=timezone.utc)
 XG = "a8a78a6ecc52"
 
@@ -45,8 +45,8 @@ class Sessao:
 @pytest.fixture
 def raiz(tmp_path):
     (tmp_path / "data").mkdir()
-    shutil.copy(RAIZ / "data/curadoria.json", tmp_path / "data")
-    shutil.copy(AMOSTRA, tmp_path / "data/posts.json")
+    shutil.copy(AMOSTRAS / "curadoria.json", tmp_path / "data")
+    shutil.copy(AMOSTRAS / "posts_iniciais.json", tmp_path / "data/posts.json")
     return tmp_path
 
 
@@ -140,7 +140,7 @@ def test_source_sai_e_o_resto_fica():
 
 
 def test_feed_real_com_e_sem_curadoria(raiz):
-    sessao = Sessao((RAIZ / "tests/amostras/feed_medium.xml").read_bytes())
+    sessao = Sessao((AMOSTRAS / "feed_medium.xml").read_bytes())
     iniciais = posts(raiz)
     rodar(raiz, sessao)
     campos = ("id", "titulo", "url", "texto", "arte")

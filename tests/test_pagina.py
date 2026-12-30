@@ -1,6 +1,7 @@
 """Testes da página num navegador de verdade.
 
 Rode antes `playwright install chromium`, ou aponte CHROMIUM para um já instalado.
+Os dados são amostras fixas, para que os testes não dependam do conteúdo atual do site.
 """
 
 import functools
@@ -16,6 +17,11 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api")
 expect = sync_api.expect
 RAIZ = Path(__file__).resolve().parent.parent
+AMOSTRAS = RAIZ / "tests/amostras"
+PROJETOS = json.loads((AMOSTRAS / "projetos.json").read_text("utf-8"))
+POSTS = json.loads((AMOSTRAS / "posts_iniciais.json").read_text("utf-8"))
+PADRAO = {"projetos": PROJETOS, "posts": POSTS, "linkedin": [],
+          "meta": {"atualizado": "2026-12-30T12:00:00+00:00"}}
 
 
 class Silencioso(SimpleHTTPRequestHandler):
@@ -60,8 +66,10 @@ def abrir(site, navegador):
             pagina.externos.append(rota.request.url)
             rota.abort()
         pagina.route(lambda url: not url.startswith(site), externo)
-        for nome, conteudo in (dados or {}).items():
+        for nome, conteudo in {**PADRAO, **(dados or {})}.items():
             pagina.route(f"**/data/{nome}.json", responder(conteudo))
+        pagina.route("**/assets/dashboards/*",
+                     lambda rota: rota.fulfill(path=RAIZ / "assets/icone-180.png"))
         pagina.goto(site, wait_until="load")
         return pagina
     yield _abrir
@@ -69,20 +77,15 @@ def abrir(site, navegador):
         contexto.close()
 
 
-def ler(nome):
-    return json.loads((RAIZ / f"data/{nome}.json").read_text("utf-8"))
-
-
 def analise(i):
-    return {**ler("projetos")[-1], "nome": f"Análise {i}", "destaque": False}
+    return {**PROJETOS[-1], "nome": f"Análise {i}", "destaque": False}
 
 
 def test_projetos_e_posts_vem_dos_json(abrir):
     pagina = abrir()
-    lista = ler("projetos")
-    expect(pagina.locator(".cart h3")).to_have_text([p["nome"] for p in lista if p["destaque"]])
-    expect(pagina.locator("#outros b")).to_have_text([p["nome"] for p in lista if not p["destaque"]])
-    expect(pagina.locator("#lista h3")).to_have_text([p["titulo"] for p in ler("posts")])
+    expect(pagina.locator(".cart h3")).to_have_text([p["nome"] for p in PROJETOS if p["destaque"]])
+    expect(pagina.locator("#outros b")).to_have_text([p["nome"] for p in PROJETOS if not p["destaque"]])
+    expect(pagina.locator("#lista h3")).to_have_text([p["titulo"] for p in POSTS])
 
 
 @pytest.mark.parametrize("largura", [360, 768, 1280])
@@ -106,7 +109,7 @@ def test_navegador_nao_chama_github_nem_medium(abrir):
 
 def test_janela_do_dashboard(abrir):
     pagina = abrir()
-    projeto = next(p for p in ler("projetos") if p["destaque"] and p["imagem"])
+    projeto = next(p for p in PROJETOS if p["destaque"] and p["imagem"])
     capa = pagina.get_by_role("button", name=f"Ver print do dashboard: {projeto['nome']}")
     janela = pagina.get_by_role("dialog", name=projeto["nome"])
 
@@ -132,13 +135,13 @@ def test_janela_do_dashboard(abrir):
 
 def test_capa_sem_imagem_nao_e_clicavel(abrir):
     pagina = abrir()
-    com_print = [p for p in ler("projetos") if p["destaque"] and p["imagem"]]
+    com_print = [p for p in PROJETOS if p["destaque"] and p["imagem"]]
     expect(pagina.locator(".cart")).to_have_count(6)
     expect(pagina.locator(".capa")).to_have_count(len(com_print))
 
 
 def test_ver_todas_so_acima_de_doze(abrir):
-    base = [p for p in ler("projetos") if p["destaque"]]
+    base = [p for p in PROJETOS if p["destaque"]]
     pagina = abrir(dados={"projetos": base + [analise(i) for i in range(12)]})
     expect(pagina.locator("#outros a")).to_have_count(12)
     expect(pagina.get_by_role("button", name=re.compile("Ver todas"))).to_have_count(0)
@@ -183,10 +186,10 @@ def test_falha_mostra_link_para_o_perfil(abrir, conteudo):
 
 def test_conteudo_externo_e_texto(abrir):
     ruim = "<script>window.invadido=1</script><img src=x onerror='window.invadido=1'>"
-    projeto = {**ler("projetos")[0], "nome": ruim, "texto": ruim, "tec": ruim,
+    projeto = {**PROJETOS[0], "nome": ruim, "texto": ruim, "tec": ruim,
                "codigo": "javascript:window.invadido=1", "dashboard": "http://x.y", "imagem": "https://x.y/a.png"}
     pagina = abrir(dados={"projetos": [projeto], "posts": [
-        {**ler("posts")[0], "titulo": ruim, "url": "javascript:window.invadido=1"}]})
+        {**POSTS[0], "titulo": ruim, "url": "javascript:window.invadido=1"}]})
     expect(pagina.locator(".cart h3")).to_have_text(ruim)
     expect(pagina.locator("#lista h3")).to_have_text(ruim)
     assert pagina.evaluate("window.invadido") is None
