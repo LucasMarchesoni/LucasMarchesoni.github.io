@@ -5,9 +5,9 @@ const cv=document.getElementById('estadio'),g=cv.getContext('2d'),H=200,fundo=do
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pal={h:'#3a1a2a',s:'#e8a877',y:Y,o:'#d99a1c',w:W,k:K,c:C,r:'#c2452f',g:'#4a9aa8',v:'#33707c'};
 const sprite=l=>{const c=document.createElement('canvas');c.width=l[0].length;c.height=l.length;const x=c.getContext('2d');l.forEach((r,j)=>[...r].forEach((p,i)=>{if(pal[p]){x.fillStyle=pal[p];x.fillRect(i,j,1,1)}}));return c};
-const goleiro=sprite(['......hhhh......','.....hhhhhh.....','.....hssssh.....','.....sksks......','.....ssssss.....','ww....ssss....ww','wwyyyyyyyyyyyyww','wwyyyyyyyyyyyoww','....yyykkyyo....','....yyykkyyo....','....yyyyyyyo....','....yyyyyyoo....','....kkkkkkkk....','....kkkkkkkk....','....kkk..kkk....','....sss..sss....','....yyy..yyy....','....yyy..yyo....','...kkk....kkk...']);
 const batedor=sprite(['.....hhhhhh.....','....hhhhhhhh....','....hhhhhhhh....','....hhhhhhhh....','.....hhhhhh.....','......ssss......','...cccccccccr...','..ccccccccccrr..','..cccwwwwwwcrr..','..cccccccwccrr..','..ssccccwcccss..','..sscccwccccss..','..ssccccccrrss..','....wwwwwwww....','....wwwwwwww....','....wwww.www....','....sss..sss....','....sss..sss....','....ccc..ccc....','....ccc..ccc....','...kkkk..kkkk...']);
-let L0=0,gx=0,bob=0; // largura da cena, centro do gol e balanço do goleiro
+const BARRAS=[8,13,11,18,22,27,34],LINHA=[1,4,3,6,5,9,10];
+let L0=0,gx=0,bob=0; // largura da cena, centro do telão e pisca do gráfico
 const R=(c,k,x,y,w,h)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function cenario(){
  fundo.width=L0;fundo.height=H;const f=fundo.getContext('2d');let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
@@ -30,13 +30,27 @@ function cenario(){
  R(f,P,0,126,L0,1);
  const lin=(x1,y1,x2,y2)=>{const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));for(let i=0;i<=n;i++)R(f,P,x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,2,1)};
  lin(gx-72,126,gx-84,141);lin(gx+72,126,gx+84,141);lin(gx-84,141,gx+85,141);R(f,P,gx-3,154,7,2);
- /* gol */
- for(let x=-52;x<=52;x+=5)R(f,'rgba(255,244,220,.5)',gx+x,84,1,42);for(let y=86;y<126;y+=5)R(f,'rgba(255,244,220,.5)',gx-54,y,108,1);
- R(f,'#c9bfc9',gx-56,82,112,1);R(f,W,gx-57,79,114,3);R(f,W,gx-57,79,3,48);R(f,W,gx+54,79,3,48);R(f,'#c9bfc9',gx-55,82,1,45);R(f,'#c9bfc9',gx+56,79,1,48);
+ /* telão com dashboard */
+ const x0=gx-58,y0=64;
+ R(f,'rgba(42,18,48,.35)',x0+4,126,108,2);
+ [x0+14,x0+98].forEach(x=>{R(f,K,x-1,118,6,9);R(f,'#c9bfc9',x,118,3,8)});
+ R(f,K,x0-1,y0-1,118,56);R(f,W,x0,y0,116,54);R(f,'#c9bfc9',x0,y0+51,116,3);R(f,K,x0+3,y0+3,110,48);
+ /* indicadores */
+ [C,'#4a9aa8',Y].forEach((k,i)=>{const y=y0+6+i*15;R(f,'#4a1d47',x0+6,y,24,12);R(f,k,x0+8,y+3,5,6);R(f,W,x0+16,y+3,11,3);R(f,'#c9bfc9',x0+16,y+8,7,1)});
+ /* barras */
+ R(f,'#4a1d47',x0+33,y0+6,44,42);[14,22,30].forEach(y=>R(f,'#6b3a66',x0+35,y0+y,40,1));
+ BARRAS.forEach((h,i)=>R(f,i===BARRAS.length-1?Y:C,x0+35+i*6,y0+45-h,4,h));R(f,P,x0+35,y0+45,40,1);
+ /* rosca */
+ R(f,'#4a1d47',x0+80,y0+6,30,24);
+ for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){const d=Math.hypot(x,y);if(d<9.4&&d>4.4){const a=(Math.atan2(x,-y)/Math.PI/2+1)%1;R(f,a<.55?Y:a<.8?C:'#4a9aa8',x0+95+x,y0+18+y,1,1)}}
+ /* linha */
+ R(f,'#4a1d47',x0+80,y0+33,30,15);
+ LINHA.slice(1).forEach((b,i)=>{const a=LINHA[i];for(let q=0;q<4;q++)R(f,'#8cc3a0',x0+83+i*4+q,y0+45-Math.round(a+(b-a)*q/4),1,2)});
 }
 function desenha(){
  g.imageSmoothingEnabled=false;g.drawImage(fundo,0,0);
- R(g,'rgba(42,18,48,.35)',gx-9,126,18,2);g.drawImage(goleiro,gx-8,107-bob);
+ /* o último ponto da linha pisca, como num painel ao vivo */
+ if(!bob)R(g,W,gx+48,107-LINHA.at(-1),3,4);
  const bx=gx,by=151,r=4;
  for(let y=-r;y<=r;y++){const w=Math.round(Math.sqrt((r+.3)**2-y*y));R(g,K,bx-w-1,by+y,w*2+3,1)}
  for(let y=1-r;y<r;y++){const w=Math.round(Math.sqrt((r-.4)**2-y*y));R(g,W,bx-w,by+y,w*2+1,1)}
